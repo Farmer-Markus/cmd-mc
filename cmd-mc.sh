@@ -345,7 +345,7 @@ function doLib_new()
 		mkdownl "$libUrl" "$libPath"
 
 		if ! chsha1 "$libPath" "$libHash"; then
-			msg "Download failed for $url -> $libPath"
+			msg "Download failed for $libUrl -> $libPath"
 			msg "$ERR_MSG_HASH"
 			exit 1
 		fi
@@ -707,9 +707,9 @@ function getJavaVer()
 		noDownloads=false
 	fi
 
-	versMan="$(getVersionsManifestStruct "$ldir" false "$nd")"
+	versMan="$(getVersionsManifestStruct "$ldir" false "$noDownloads")"
 	verMan="$(getVersionsManifest_VersionStruct "$versMan" "$ver")"
-	gameMan="$(getGameManifestStruct "$verMan" "$ldir" false "$nd")"
+	gameMan="$(getGameManifestStruct "$verMan" "$ldir" false "$noDownloads")"
 
 	jq -r '.javaVersion.majorVersion' <<< "$gameMan"
 }
@@ -796,6 +796,11 @@ function listVersions()
 {
 	local ldir="${1:?Launcher dir not set!}"
 	local upd="${2:-true}"
+
+	local noDownloads=true
+	if $upd; then
+		noDownloads=false
+	fi
 
 	local versMan
 	versMan="$(getVersionsManifestStruct "$ldir" false "$noDownloads")"
